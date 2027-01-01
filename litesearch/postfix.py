@@ -3,13 +3,13 @@
 # %% auto #0
 __all__ = ['usearch_fix', 'cache_dir', 'cpu_model', 'usearch_lib', 'usearch_ok']
 
-# %% ../nbs/00_postfix.ipynb #f953cc215cf17cc4
+# %% #f953cc215cf17cc4
 import os, subprocess, platform, sys, json, fcntl, signal, threading, warnings
 from contextlib import contextmanager
 from fastcore.all import Path
 os.environ.setdefault('ORT_DISABLE_TELEMETRY', '1')   # onnxruntime reads it when it starts; its telemetry thread can abort the process at exit
 
-# %% ../nbs/00_postfix.ipynb #aaef4f5a5e9a9eed
+# %% #aaef4f5a5e9a9eed
 _sqlite_hints = dict(Darwin='macOS ships it in /usr/lib, and Homebrew has it as `brew install sqlite`',
                      Linux='`apt install libsqlite3-dev` on Debian or Ubuntu, `dnf install sqlite-devel` on Fedora')
 
@@ -40,7 +40,7 @@ def usearch_fix(v:bool=False,  # print each step
         print(f'Command stderr: {e.stderr}')
     except Exception as e: print(f'Unexpected error during fix: {e}')
 
-# %% ../nbs/00_postfix.ipynb #3aa0854a
+# %% #3aa0854a
 def cache_dir() -> Path:
     "litesearch's cache folder: `LITESEARCH_CACHE`, else `$XDG_CACHE_HOME/litesearch`, else `~/.cache/litesearch`."
     if (p := os.environ.get('LITESEARCH_CACHE')): return Path(p)
@@ -83,7 +83,7 @@ def usearch_lib() -> str:
     if _lib_path: return _lib_path
     with _cache_lock('usearch'): return _lib()
 
-# %% ../nbs/00_postfix.ipynb #79b34194
+# %% #79b34194
 _PROBE = """import sys, numpy as np
 from usearch.index import Index
 i = Index(ndim=4, metric='cos', dtype='f32'); i.add(np.arange(2), np.eye(2, 4, dtype=np.float32))

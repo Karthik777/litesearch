@@ -5,7 +5,7 @@ __all__ = ['VEDIC_MARKS', 'DANDA', 'DDANDA', 'VIRAMA', 'DEVA_DIGITS', 'DEVANAGAR
            'deva2ascii', 'detect_script', 'fold_token', 'fold_text', 'roman_fold', 'skeleton', 'sanskrit_tokenizer',
            'register_sanskrit', 'cite_parts']
 
-# %% ../nbs/09_sanskrit.ipynb #70d62e22df04
+# %% #70d62e22df04
 import re, unicodedata
 from functools import lru_cache
 from importlib.util import find_spec
@@ -107,7 +107,7 @@ def skeleton(k:str) -> str:
     return k[:1] + re.sub(r'(.)\1+', r'\1', re.sub('[aeiouy]', '', k[1:]))
 
 
-# %% ../nbs/09_sanskrit.ipynb #244ccce093e3
+# %% #244ccce093e3
 SANSKRIT_TOKENIZE = 'adhara' if find_spec('adhara') else 'sanskrit'
 
 def sanskrit_tokenizer(con, args):
@@ -134,7 +134,7 @@ def register_sanskrit(db):
     except Exception: pass
     return db
 
-# %% ../nbs/09_sanskrit.ipynb #d8c7d1ffd895
+# %% #d8c7d1ffd895
 CITE_RE = re.compile(r'(?:\|\||//)\s*([A-Za-zĀ-ſ]+)[_\s.]([\d,.\-]+[a-z]?(?:\[[^\]\n]{0,16}\])?)\s*(?:\|\||//)')
 def cite_parts(c:str) -> tuple:
     "Split a citation into its siglum and its levels: `'BrhUp_1,1.2'` gives `('BrhUp', ['1','1','2'])`."

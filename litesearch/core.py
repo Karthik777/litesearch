@@ -6,7 +6,7 @@ __all__ = ['BUSY_TIMEOUT_MS', 'WAL_SIZE_LIMIT', 'WAL_CHECKPOINT_MS', 'NP_DTYPE',
            'upsert_all', 'ExactIndex', 'rowid_sel', 'rrf_all', 'rrf_merge', 'Rows', 'Cur', 'Conn', 'database', 'fts_or',
            'fts_and', 'fts_phrases', 'no_open_optimize', 'rank_fts', 'correct', 'rerank_hits']
 
-# %% ../nbs/01_core.ipynb #508322702d73b25a
+# %% #508322702d73b25a
 from fastcore.all import Path, patch, merge, ifnone, first, L, chunked, filter_keys, not_, in_, atomic_save
 from fastlite import Database
 from apswutils.db import Table
@@ -23,7 +23,7 @@ BUSY_TIMEOUT_MS = 30_000
 WAL_SIZE_LIMIT = 64 * 1024 * 1024
 WAL_CHECKPOINT_MS = 50
 
-# %% ../nbs/01_core.ipynb #65d70b81c9fc026c
+# %% #65d70b81c9fc026c
 _dtype_suffixes = {np.int8: 'i8', np.float16: 'f16', np.float64: 'f64', np.float32: 'f32'}
 def _dtype_suffix(dtype=np.float16): return _dtype_suffixes.get(dtype, 'f32')
 _usearch_metric = {'cosine':'cos', 'inner':'ip', 'sqeuclidean':'l2sq', 'divergence':'divergence'}
@@ -131,14 +131,14 @@ def process_content(store,          # target Table (hash-id store)
     return store
 
 
-# %% ../nbs/01_core.ipynb #62c623f7d0a93d6a
+# %% #62c623f7d0a93d6a
 @patch(as_prop=True)
 def ensured(self:Database):
     'The table objects `get_store` and `get_tree` have built on this connection, keyed by store settings.'
     if not hasattr(self, '_ensured'): self._ensured = {}
     return self._ensured
 
-# %% ../nbs/01_core.ipynb #5fc7d3d2087383f2
+# %% #5fc7d3d2087383f2
 @patch
 def forget_ensured(self:Database, store:str=None):
     'Forget the cached table objects and HNSW indexes for one store, or all of them, after dropping tables.'
@@ -146,7 +146,7 @@ def forget_ensured(self:Database, store:str=None):
     for k in [k for k in self.ensured if k[1] == store]: del self.ensured[k]
     self.ann_indices.pop(store, None)
 
-# %% ../nbs/01_core.ipynb #752be578bb3e57df
+# %% #752be578bb3e57df
 def _check_vecs(tbl, rows):
     'Raise `StoreMismatch` when `rows` hold vectors of another size than the store\'s, so a store never holds two sizes.'
     ns = {len(e) for r in rows if isinstance(e := r.get('embedding'), (bytes, bytearray, memoryview)) and len(e)}
@@ -211,7 +211,7 @@ def get_store(self:Database,        # database connection
     self.ensured[key] = _content
     return _content
 
-# %% ../nbs/01_core.ipynb #6e5d57548ddf440c
+# %% #6e5d57548ddf440c
 STORE_STAMP = ('encoder', 'tokenize')
 
 @patch
@@ -234,7 +234,7 @@ def _stamp_store(self:Database, name:str, **kw):
           ' hold: use a new store name, or rebuild this one.')
 
 
-# %% ../nbs/01_core.ipynb #872e41ee
+# %% #872e41ee
 def _np_dist(M, q, metric='cos'):
     "Distances from each row of `q` to each row of `M`, as usearch computes `metric` (cos, ip, l2sq, divergence)."
     M, q = np.asarray(M, np.float32), np.atleast_2d(np.asarray(q, np.float32))
@@ -290,7 +290,7 @@ class ExactIndex:
     def save(self, path): _stale(path).touch()
     def load(self, path): pass
 
-# %% ../nbs/01_core.ipynb #1a18ae1db1ae4552
+# %% #1a18ae1db1ae4552
 @patch
 def _register_ann(self:Database, name, ndim=None, metric='cosine', dtype=np.float16,
                   connectivity=None, expansion_add=None, expansion_search=None, index_path=None):
@@ -363,7 +363,7 @@ def _save_index(self:Database, name):
     with atomic_save(m['path']) as f: idx.save(f.name)
     _stale(m['path']).unlink(missing_ok=True)
 
-# %% ../nbs/01_core.ipynb #a2795bc64605251
+# %% #a2795bc64605251
 @patch
 def fts_search(self:Table,
                q:str, # query string
@@ -444,7 +444,7 @@ def vec_search(self: Table,
     return _dtype_check(self, dtype, rows)
 
 
-# %% ../nbs/01_core.ipynb #97d0c051acb6d536
+# %% #97d0c051acb6d536
 def rowid_sel(): return 'rowid as rowid'
 @patch
 def ann_search(self:Table,          # store table (must be ANN-registered)
@@ -568,7 +568,7 @@ def reset_vecs(self:Table, encoder:str=None): # the encoder to record for the st
             self.db.execute('update store_meta set encoder=? where name=?', [encoder, self.name])
         _checkpoint(self.db)
 
-# %% ../nbs/01_core.ipynb #e93f1fcef2e928f3
+# %% #e93f1fcef2e928f3
 @patch
 @contextmanager
 def bulk_load(self:Table):
@@ -585,7 +585,7 @@ def bulk_load(self:Table):
             if ft: self.db.execute(f"insert into [{ft}]([{ft}]) values('rebuild')")
 
 
-# %% ../nbs/01_core.ipynb #d177df9fd4622ca1
+# %% #d177df9fd4622ca1
 @patch
 def ann_vec(self:Table,          # ANN-registered store
             key:int,             # usearch key (the row's rowid)
@@ -613,7 +613,7 @@ def ann_neighbors(self:Table,             # ANN-registered store
     return rows[:limit] if include_self else [r for r in rows if r['rowid'] != key][:limit]
 
 
-# %% ../nbs/01_core.ipynb #6966e48f99c9
+# %% #6966e48f99c9
 def rrf_all(lists,            # ranked result lists to fuse
             k:int=60,         # rank at which a hit is worth half the top spot
             limit:int=50,     # results returned
@@ -633,7 +633,7 @@ def rrf_merge(fts, vec, k=60, limit=50, id_key='rowid') -> list:
     'Deprecated two-list form of `rrf_all`.'
     return rrf_all([fts, vec], k=k, limit=limit, id_key=id_key)
 
-# %% ../nbs/01_core.ipynb #d4511361
+# %% #d4511361
 class Rows:
     'The rows of one statement, read in full under the connection lock, behind the cursor methods apswutils calls.'
     def __init__(self, cur, conn):
@@ -718,7 +718,7 @@ class _Backup:
         v = getattr(self._b, k)
         return (lambda *a, **kw: self._dst._do(v, *a, **kw)) if callable(v) else v
 
-# %% ../nbs/01_core.ipynb #4037ed73523beff7
+# %% #4037ed73523beff7
 def _load_adhara(conn) -> bool:
     "Load adhara's native tokenizer and `adhara_hybrid` into `conn`; whether they loaded."
     try: import adhara
@@ -769,7 +769,7 @@ def usearch_sql(self:Database) -> bool:
     return ok
 
 
-# %% ../nbs/01_core.ipynb #55b9bb9c96df
+# %% #55b9bb9c96df
 def _fts_q(t): return '"' + str(t).replace('"', '""') + '"'
 
 def fts_or(terms,       # terms or phrases; each is quoted
@@ -795,7 +795,7 @@ def fts_phrases(terms,       # terms, each followed by every suffix
     "An FTS5 query matching rows that contain any phrase `term suffix`, for every term and suffix."
     return fts_or([f'{t} {s}' for t in terms for s in suffixes], column)
 
-# %% ../nbs/01_core.ipynb #2becd38f4dfb
+# %% #2becd38f4dfb
 @patch
 def fts_vocab(self:Table) -> dict:
     "Every term in this table's full-text index, as `{term: (rows containing it, occurrences)}`."
@@ -819,7 +819,7 @@ def fts_tokens(self:Table, text:str) -> list:
         c[fts] = self.db.conn.fts5_tokenizer(nm, args)
     return [tuple(t) for t in c[fts]((text or '').encode(), apsw.FTS5_TOKENIZE_DOCUMENT, None, include_offsets=False)]
 
-# %% ../nbs/01_core.ipynb #307f60f7
+# %% #307f60f7
 @patch
 def fts_sig(self:Table) -> str:
     "A short hash of this table's full-text index that changes on every write to it from any process, or `''` without an index."
@@ -838,7 +838,7 @@ def no_open_optimize():
         for c in getattr(h, '__closure__', None) or ():
             if isinstance(hs := c.cell_contents, list) and apsw.bestpractice.connection_optimize in hs: hs.remove(apsw.bestpractice.connection_optimize)
 
-# %% ../nbs/01_core.ipynb #a47f8868bd9c
+# %% #a47f8868bd9c
 _WORD_RE = re.compile(r'[^\W\d_]+')
 def _word_keys(t): return {fold_token(w) for w in _WORD_RE.findall(t or '')}
 def _docs(v): return v[0] if isinstance(v, tuple) else v
@@ -866,7 +866,7 @@ def rank_fts(hits,              # FTS rows, or a list of lists of them, one per 
             if got or not drop: out.append(((-len(got), -round(sum(got), 3), -(h.get(rank_col) or 0)/top), h))
     return [h for _, h in sorted(out, key=lambda x: x[0])]
 
-# %% ../nbs/01_core.ipynb #ef879d7082f6
+# %% #ef879d7082f6
 def _swapped(a, b):
     "Whether `a` is `b` with two adjacent letters swapped."
     i = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), len(a))
@@ -902,7 +902,7 @@ def correct(word,        # a query word, folded the way `vocab`'s terms are
     if not got and skeleton and len(word) >= 5 and len(sk := _skeleton(word)) >= 3: got = [t for t in pool if _skeleton(t) == sk]
     return sorted(got, key=lambda t: (-(fq[t][-1] if isinstance(fq[t], tuple) else fq[t]), t))[:top]
 
-# %% ../nbs/01_core.ipynb #571724f3bc9bcf44
+# %% #571724f3bc9bcf44
 RERANK_FANOUT, _RERANKERS = 30, {}
 def _flashrank():
     "Import flashrank, raising an ImportError that says how to install it."
@@ -923,7 +923,7 @@ def rerank_hits(q, hits, model=None, limit=None, text_col='content'):
     out = [hits[r['id']] for r in ranked]
     return out[:limit] if limit else out
 
-# %% ../nbs/01_core.ipynb #f2bae9d21821d306
+# %% #f2bae9d21821d306
 @patch
 def search(self: Database,  # database connection
            q:str,  # query string

@@ -7,7 +7,7 @@ __all__ = ['embedding_gemma_prompt', 'nomic_prompt', 'modernbert_prompt', 'embed
            'query_encoder', 'encoder_id', 'FastEncodeImage', 'FastEncodeMultimodal', 'encode_pdf_texts',
            'encode_pdf_images', 'hash_embed']
 
-# %% ../nbs/03_utils.ipynb #initial_id
+# %% #initial_id
 from fastcore.all import AttrDict, L, filter_ex, store_attr, AttrDictDefault, Path, chunked, defaults, ifnone, bind, first, num_cpus
 from fastcore.parallel import parallel as fc_parallel
 import json, os, re, warnings, zlib
@@ -19,7 +19,7 @@ def _ort():
 	except ImportError as e: raise ImportError('needs onnxruntime: pip install onnxruntime') from e
 
 
-# %% ../nbs/03_utils.ipynb #be27730c21e0c597
+# %% #be27730c21e0c597
 embedding_gemma_prompt = AttrDict(document='title: none | text: {text}', query='task: search result | query: {text}')
 nomic_prompt = AttrDict(document='search_document: {text}', query='search_query: {text}')
 modernbert_prompt = nomic_prompt  # same prefixes as nomic
@@ -56,7 +56,7 @@ def static_embedder(model_nm='minishlab/blink-multilingual-64M'):
 
 static_code_embedder = bind(static_embedder, model_nm='minishlab/potion-code-16M-v2')
 
-# %% ../nbs/03_utils.ipynb #78f2a8ee5e0ec414
+# %% #78f2a8ee5e0ec414
 def _cached_snapshot(repo_id):
 	'The newest local copy of `repo_id` in the Hugging Face cache, found without the network, or None.'
 	from huggingface_hub import scan_cache_dir
@@ -96,7 +96,7 @@ def ort_path(p):
 		except OSError: import shutil; shutil.copy(f.resolve(), t)
 	return d/p.name
 
-# %% ../nbs/03_utils.ipynb #408830ea692c2eca
+# %% #408830ea692c2eca
 class FastEncode:
 	def __init__(self,
 				 model_dict=embedding_gemma, # a model dict above: repo, ONNX file path and prompt templates
@@ -206,7 +206,7 @@ class FastEncode:
 		if prompt is None: prompt = self.prompt.get('query', None)
 		return self.encode(L(lns).map(lambda l: prompt.format(text=l) if prompt else l), **kw)
 
-# %% ../nbs/03_utils.ipynb #be4247f2dac19633
+# %% #be4247f2dac19633
 def doc_encoder(embedder):
 	'A function that embeds a list of documents with `embedder` (a `FastEncode` or a laghu `LeanModel`), using its document prompt when it has one.'
 	is_fe= isinstance(embedder, FastEncode)
@@ -219,7 +219,7 @@ def query_encoder(embedder):
 	def _(txts, **kw): return embedder.encode_query(txts, **kw) if is_fe else embedder.encode(L(txts))
 	return _
 
-# %% ../nbs/03_utils.ipynb #59ee598ca21b474d
+# %% #59ee598ca21b474d
 _ENC_ID_ATTRS = ('ls_id', 'repo_id', 'base_model_name')
 
 def encoder_id(e) -> str:
@@ -232,7 +232,7 @@ def encoder_id(e) -> str:
 	return f'{nm}+{q}' if nm and q else nm
 
 
-# %% ../nbs/03_utils.ipynb #f690tylraad
+# %% #f690tylraad
 class FastEncodeImage:
 	def __init__(self,
 				 model_dict=nomic_vision_v15, # a model dict above: repo, ONNX file path, input size, mean and std
@@ -301,7 +301,7 @@ class FastEncodeImage:
 		else:  results = L(batches).map(fn)
 		return results if stream else np.concatenate(list(results))
 
-# %% ../nbs/03_utils.ipynb #dkavro5jder
+# %% #dkavro5jder
 class FastEncodeMultimodal:
 	def __init__(self,
 				 model_dict=siglip2_so400m, # a model dict with `vision_onnx` and `text_onnx` file paths
@@ -333,7 +333,7 @@ class FastEncodeMultimodal:
 		'Embed images as vectors comparable with this model\'s text vectors.'
 		return self.vision.embed(imgs, **kw)
 
-# %% ../nbs/03_utils.ipynb #pdf_rag_helpers
+# %% #pdf_rag_helpers
 def encode_pdf_texts(doc,              # PdfDocument
                      enc,              # a text encoder with `encode_document`, such as FastEncode
                      chunk_fn=None,    # function from the document to [(page, chunk_idx, text)]; default doc.pdf_chunks
@@ -362,7 +362,7 @@ def encode_pdf_images(doc,             # PdfDocument
 		return L((pg, open(path,'rb').read(), emb) for (pg,path),emb in zip(items,embs))
 
 
-# %% ../nbs/03_utils.ipynb #e6cef76dcf5e
+# %% #e6cef76dcf5e
 _WS = re.compile(r'\s+')
 
 def hash_embed(texts,           # strings to embed

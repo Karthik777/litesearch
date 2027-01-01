@@ -3,7 +3,7 @@
 # %% auto #0
 __all__ = ['ctfidf_labels', 'topic_nodes']
 
-# %% ../nbs/05_topics.ipynb #ab82e9d12af8898f
+# %% #ab82e9d12af8898f
 import math, re
 import numpy as np
 from fastcore.all import AttrDict, L, chunked, first, ifnone, patch
@@ -11,7 +11,7 @@ from fastlite import Database
 from apswutils.db import Table
 from .core import sql_in, rowid_sel, content_id, NP_DTYPE, upsert_all
 
-# %% ../nbs/05_topics.ipynb #e2556b625e937d53
+# %% #e2556b625e937d53
 @patch
 def get_graph(self:Database,
               store:str='store',   # chunk store the graph is built over
@@ -31,7 +31,7 @@ def get_graph(self:Database,
         self.t[t].create_index([c], if_not_exists=True)
     return AttrDict(entities=ents, mentions=self.t[mn], edges=self.t[eg], store=self.t[store], prefix=p)
 
-# %% ../nbs/05_topics.ipynb #3bd6bc9f72663973
+# %% #3bd6bc9f72663973
 # connector words, left out of cluster names because they say nothing about one cluster
 _STOP = set('''the a an and or of to in is are was were be been being for on at by with from this that these those
 it its as not but if then than so such can will would could should may might do does did have has had he she they
@@ -153,7 +153,7 @@ def topic_nodes(db,                # Database
     return dict(topics=len(ents), method=method)
 
 
-# %% ../nbs/05_topics.ipynb #15eaacbc30189934
+# %% #15eaacbc30189934
 @patch
 def _cluster_cached(self:Table, min_count, max_count, k, dtype):
     'Cluster the store once per index size and parameter set, and reuse the result on later calls.'

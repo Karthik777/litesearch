@@ -5,8 +5,9 @@ __all__ = ['MAX_HEAD_DENSITY', 'MIN_CHUNK', 'DOC_EXTS', 'PARSE_HEAVY', 'MIN_PARA
            'struct_levels', 'detect_mode', 'build_tree', 'heading_path', 'doc_id', 'doc_hash', 'is_path', 'source_key',
            'pack_target', 'store_chunks', 'adaptive_weights', 'merge_spans']
 
-# %% ../nbs/06_tree.ipynb #e63511a36b1e00c0
-from fastcore.all import Path, patch, first, L, chunked, AttrDict, ifnone, defaults, ProcessPoolExecutor
+# %% #e63511a36b1e00c0
+from fastcore.all import Path, patch, first, L, chunked, AttrDict, ifnone, defaults
+from concurrent.futures import ProcessPoolExecutor
 from fastlite import Database
 from apswutils.db import Table
 from apswutils.utils import hash_record
@@ -18,7 +19,7 @@ from contextlib import nullcontext
 from .core import sql_in, rowid_sel, NP_DTYPE, rrf_all, process_content, write_txn, db_lock, rerank_hits, RERANK_FANOUT
 from .data import chunk_markdown
 
-# %% ../nbs/06_tree.ipynb #19d522c82ab234ee
+# %% #19d522c82ab234ee
 _md_head  = re.compile(r'^(#{1,6})\s+(.+?)\s*#*\s*$')
 _fence    = re.compile(r'^\s{0,3}(```+|~~~+)')
 _STRUCT = ('BOOK','TITLE','PART','ANNEX','APPENDIX','CANTO','CHAPTER','ADHYAYA','SECTION','SUBTITLE', 'ARTICLE','RULE','CLAUSE','LESSON','SCHEDULE')
@@ -107,7 +108,7 @@ def detect_mode(pages) -> str:
     return 'chapter' if ch >= 3 else 'window'
 
 
-# %% ../nbs/06_tree.ipynb #bddb38a984652387
+# %% #bddb38a984652387
 def build_tree(pages,                  # list of (page number, text); the text may be markdown or plain
                title:str='Document',   # title of the root node
                summarize=None,         # function from section text to a summary; None keeps the first 300 characters
@@ -219,7 +220,7 @@ def heading_path(tree,              # the node list from build_tree
     return sep.join(_dedent_path([title] + parts[::-1]))[:max_len]
 
 
-# %% ../nbs/06_tree.ipynb #762e15b02237e287
+# %% #762e15b02237e287
 def doc_id(source, title='') -> str:
     'Return a 16-character document id computed from the source and title.'
     return hash_record({'k': f'{source}|{title}'})[:16]
@@ -270,7 +271,7 @@ def get_tree(self:Database,
     self.ensured[key] = AttrDict(docs=self.t[dt], nodes=self.t[nt], sources=self.t[srt], store=st, prefix=p)
     return self.ensured[key]
 
-# %% ../nbs/06_tree.ipynb #538721312f0bb5f
+# %% #538721312f0bb5f
 MIN_CHUNK = 40
 
 def pack_target(chunker) -> int:
@@ -509,7 +510,7 @@ def delete_source(self:Database, source:str, store:str='store', prefix:str=None)
         self._unindex(store, rm)
         return dict(source=r['source'], doc_id=r['doc_id'], deleted=not first(g.docs(where='id=?', where_args=[r['doc_id']])))
 
-# %% ../nbs/06_tree.ipynb #470e83335ade7f42
+# %% #470e83335ade7f42
 DOC_EXTS = '.pdf,.md,.markdown,.txt,.rst,.ipynb,.xml,.tei,.htm,.html,.conllu'
 
 @patch
@@ -589,7 +590,7 @@ def _profile_name(p):
     from litesearch.data import profile_for
     return pr.name if (pr := profile_for(p)) is not None else None
 
-# %% ../nbs/06_tree.ipynb #3de848afd05c0b42
+# %% #3de848afd05c0b42
 @patch
 def add_dir(self:Database,
             dir=None,               # directory to walk; ignored when `files` is given
@@ -645,7 +646,7 @@ def add_dir(self:Database,
     out.cancelled, out.unread = len(out) < len(files), L(files[len(out):])
     return out
 
-# %% ../nbs/06_tree.ipynb #d9507dc29ccaad76
+# %% #d9507dc29ccaad76
 @patch
 def toc(self:Database,
         doc:str=None,           # doc id, or part of a title; None lists every document
@@ -715,7 +716,7 @@ def read(self:Database,
                 pages=(nd['page_start'], nd['page_end']), summary=nd['summary'],
                 children=[r['id'] for r in g.nodes(where=f'parent_id={node_id!r}')], text=text)
 
-# %% ../nbs/06_tree.ipynb #488ac79f875ae930
+# %% #488ac79f875ae930
 _QUOTED = re.compile(r'"[^"]+"')
 _NAMEY  = re.compile(r'[A-Z][a-z]{2,}|\d|_')
 
@@ -830,7 +831,7 @@ def sections(self:Database,
     return out
 
 
-# %% ../nbs/06_tree.ipynb #ba21b041
+# %% #ba21b041
 def _prov(bc): return bool(bc) and '›' in bc   # a bare document title (the root) has no separator
 
 @patch
