@@ -14,7 +14,7 @@ keywords = ['nbdev', 'fts+vectors', 'semantic search', 'vector search', 'text se
 classifiers = ["Natural Language :: English", "Intended Audience :: Developers", "Development Status :: 3 - Alpha", "Programming Language :: Python :: 3", "Programming Language :: Python :: 3 :: Only"]
 dependencies = [
     "adhara>=0.1.1; platform_system != 'Windows'",
-    "chonkie>=1.6.0",
+    "chonkie>=1.6.0,<2",
     "codesigs>=0.0.2",
     "fastlite>=0.2.4",
     "laghu>=0.4.2",
@@ -33,12 +33,12 @@ Documentation = "https://Karthik777.github.io/litesearch"
 [project.scripts]
 litesearch = "litesearch.cli:main"
 
-[project.entry-points.nbdev]
+[project.entry-points.fastship]
 litesearch = "litesearch._modidx:d"
 
 [project.optional-dependencies]
 dev = [
-    "nbdev",
+    "fastship>=0.1.56; python_version >= '3.11'",
     "jupyterlab",
     "jupyterlab-quarto",
     "notebook",
@@ -71,4 +71,12 @@ include = [
     "/pyproject.toml",
 ]
 
-[tool.nbdev]
+[tool.fastship]
+ship-path = "nbs"
+math = "dollars"
+title = "litesearch"
+site-url = "https://Karthik777.github.io/litesearch"
+description = "search through files with fts5, vectors and get reranked results. Fast"
+open-graph = true
+twitter-card = true
+toc = true

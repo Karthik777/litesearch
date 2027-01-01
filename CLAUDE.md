@@ -1,8 +1,9 @@
 # Working in this repo
 
-nbdev. The notebooks under `nbs/` are the source; `litesearch/*.py` is generated. Edit the
-notebook, run `nbdev_export`, never edit the `.py`. `README.md` comes from `nbs/index.ipynb`
-through `nbdev_readme`. CI runs `nbdev_export` and fails on a diff.
+fastship (nbdev's successor). The notebooks under `nbs/` are the source; `litesearch/*.py` is
+generated. Edit the notebook, run `ship-export`, never edit the `.py`. `ship-export` also writes
+`README.md` from `nbs/index.ipynb`. CI runs `ship-clean` and `ship-export` and fails on a diff,
+then `ship-test`.
 
 ## Dependencies point one way
 

@@ -3,7 +3,7 @@
 # %% auto #0
 __all__ = ['DTYPE', 'HIT_COLS', 'Index']
 
-# %% ../nbs/07_api.ipynb #b0f50ba2adb2
+# %% #b0f50ba2adb2
 import numpy as np
 from fastcore.all import Path, patch, chunked
 from apswutils.utils import hash_record
@@ -12,10 +12,10 @@ from .data import dir2chunks, pkg2chunks
 from .tree import DOC_EXTS, is_path, source_key, doc_hash
 from .utils import static_embedder, doc_encoder, query_encoder, encoder_id
 
-# %% ../nbs/07_api.ipynb #ce3d9743bc59
+# %% #ce3d9743bc59
 DTYPE, HIT_COLS = np.float16, ['content', 'metadata', 'node_id', 'page', 'heading', 'doc_id']
 
-# %% ../nbs/07_api.ipynb #9e17018e0b48
+# %% #9e17018e0b48
 _LEGACY = 'minishlab/potion-multilingual-128M'   # the default that wrote stores before 0.1.65; a store from before stamps records no encoder
 
 def _stamped(db, name):
@@ -66,7 +66,7 @@ class Index:
     def __repr__(self):
         return f'Index(path={self.path!r}, chunks={len(self):,}, docs={len(self.docs)})'
 
-# %% ../nbs/07_api.ipynb #4746ebee0218
+# %% #4746ebee0218
 def _texts(src) -> list: return [src] if isinstance(src, str) else list(src)
 
 def _title(t:str, i:int, n:int=60) -> str:
@@ -92,7 +92,7 @@ def add(self:Index,
             self.db.add_doc(txt, title=title, store=self.name, emb_fn=self.emb, **kw)
     return len(self) - before
 
-# %% ../nbs/07_api.ipynb #a70c097d20dc
+# %% #a70c097d20dc
 @patch
 def add_code(self:Index,
              src,               # a source directory, or an installed package name
@@ -125,7 +125,7 @@ def add_code(self:Index,
     if self.ann and (jobs or old): self.store.rebuild_index()
     return sum(len(j.get('chunks') or []) for j in jobs)
 
-# %% ../nbs/07_api.ipynb #3a413a326270
+# %% #3a413a326270
 @patch
 def search(self:Index,
            q:str,                # query string
@@ -140,7 +140,7 @@ def search(self:Index,
     return self.db.doc_search(q, self.qemb(q), columns=cols, store=self.name, limit=limit,
                               dtype=DTYPE, ann=self.ann, rerank=rerank, where=where, **kw) or []
 
-# %% ../nbs/07_api.ipynb #4a3bded13bfd
+# %% #4a3bded13bfd
 @patch
 def toc(self:Index, doc:str=None, **kw) -> list:
     'The collection as nested tables of contents, one per document, with titles and page ranges.'
@@ -171,7 +171,7 @@ def context(self:Index,
     'The sections that best answer `q` with their text and tree position, plus related sections, for a prompt.'
     return self.db.context(q, self.qemb(q), store=self.name, where=where, **kw)
 
-# %% ../nbs/07_api.ipynb #40613d6c
+# %% #40613d6c
 @patch
 def reencode(self:Index,
              encoder=None,    # the new encoder (default: `static_embedder()`)

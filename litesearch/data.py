@@ -8,12 +8,12 @@ __all__ = ['skip_folder_re', 'skip_file_re', 'code_exts', 'file_exts', 'PROFILES
            'mk_wider', 'kw', 'pre', 'img2png', 'png_det', 'images_to_pdf', 'mv_skill_md', 'clean_md', 'fix_layout',
            'needs_ocr', 'ocr_parse', 'orphan_vals', 'oxide_parse', 'pdf_doc', 'pdf_md', 'scrambled_layout']
 
-# %% ../nbs/02_data.ipynb #8a1e955269e0d234
+# %% #8a1e955269e0d234
 from fastcore.all import L,concat,patch,ifnone,Path,delegates,globtastic,parallel,type2str,first,filter_keys,in_,fdelegates,defaults,find_file_parents
 from pdf_oxide import PdfDocument
 import struct as _struct, re
 
-# %% ../nbs/02_data.ipynb #fc014ece1162af13
+# %% #fc014ece1162af13
 @patch
 def pdf_texts(doc:PdfDocument, st=0, end=None) -> L:
     'The plain text of each page from `st` to `end`.'
@@ -50,12 +50,12 @@ def pdf_spans(doc:PdfDocument, st=0, end=None) -> L:
     'Every run of text on the pages, with its font size, weight and bounding box.'
     return L(range(st, ifnone(end, doc.page_count()))).map(lambda i: doc.extract_spans(i)).concat()
 
-# %% ../nbs/02_data.ipynb #9c0b11cb32e0d9a5
+# %% #9c0b11cb32e0d9a5
 from pdflite import clean_md, fix_layout, needs_ocr, ocr_parse, orphan_vals, oxide_parse, pdf_doc, pdf_md, scrambled_layout
 
 _all_ = ['clean_md', 'fix_layout', 'needs_ocr', 'ocr_parse', 'orphan_vals', 'oxide_parse', 'pdf_doc', 'pdf_md', 'scrambled_layout']
 
-# %% ../nbs/02_data.ipynb #6bdc58cc
+# %% #6bdc58cc
 def pdf_parse(pdf:PdfDocument|str|Path|bytes,
               out_path:str|Path=None,       # folder that holds the image folder (default `pdfs`); image links in the markdown are relative to it
               image_dir:str='images',       # name of the folder, inside `out_path`, that extracted images are saved to
@@ -65,7 +65,7 @@ def pdf_parse(pdf:PdfDocument|str|Path|bytes,
     'A PDF as a list of markdown strings, one per page, with OCR for scanned documents.'
     return pdf_md(pdf, out_path, pages=True, ocr=ocr_selection.lower(), preserve_layout=preserve_layout, image_dir=image_dir)
 
-# %% ../nbs/02_data.ipynb #4a33701ff7ff248b
+# %% #4a33701ff7ff248b
 from functools import cache
 
 def _char_start(b:bytes, i:int) -> int:
@@ -101,7 +101,7 @@ def __getattr__(nm):
     raise AttributeError(f'module {__name__!r} has no attribute {nm!r}')
 
 
-# %% ../nbs/02_data.ipynb #4ddbb058066ad269
+# %% #4ddbb058066ad269
 def chunk_markdown(text:str,     # markdown text (e.g. one page from pdf_parse())
                    chunker:'BaseChunker'=None  # any chonkie chunker; None uses a 512-byte SafeFastChunker
 ) -> L:
@@ -119,7 +119,7 @@ def pdf_chunks(self:PdfDocument, # the PDF to chunk
 	         for pg, md in enumerate(pdf_parse(self))
 	         for ci, chunk in enumerate(chunk_markdown(md, **kwargs)))
 
-# %% ../nbs/02_data.ipynb #bd59b59ae64cea17
+# %% #bd59b59ae64cea17
 def chunk_spans(text:str,            # text to split
                 chunker:'BaseChunker'=None  # any chonkie chunker; None uses a 512-byte SafeFastChunker
 ) -> L:
@@ -127,7 +127,7 @@ def chunk_spans(text:str,            # text to split
     r = chunker or _safe_chunker()(chunk_size=512)
     return L(r(text)).map(lambda c: (c.start_index, c.end_index, c.text))
 
-# %% ../nbs/02_data.ipynb #d47391264283f71c
+# %% #d47391264283f71c
 from importlib.util import find_spec as fs
 from importlib.metadata import Distribution, version
 from importlib.machinery import ModuleSpec, PathFinder
@@ -135,9 +135,13 @@ import ast, os, re, sys
 from ast import get_source_segment as gs
 from fastcore.basics import fdelegates, true
 from fastcore.nbio import read_nb
-from fastcore.xtras import compile_re, exttypes, walk_join
+from fastcore.xtras import compile_re, exttypes
 
-# %% ../nbs/02_data.ipynb #e2d83d2c61b7dfe2
+def _walk_join(root, name):
+    "Join `root` and `name`, with `/` after a folder; fastcore 2.3 dropped `walk_join`."
+    return (p:=os.path.join(root, name)) + ('/' if os.path.isdir(p) else '')
+
+# %% #e2d83d2c61b7dfe2
 skip_folder_re = r'^[.]|^(?:tests?|examples?|docs?|build|dist|_proc|_docs|_site|_site_libs|node_modules|__pycache__)$'
 skip_file_re = r'^[.]|^(?:setup\.py|conftest\.py)$'
 code_exts = '.py,.js,.ts,.jsx,.tsx,.java,.go,.cs,.ruby,.php,.swift,.kt,.kts,.rs,.scala,.lua'
@@ -240,7 +244,7 @@ def chunk_texts(text:str):
 	'Split plain text into chunks of at most 512 bytes, cutting at blank lines where possible.'
 	return L(_safe_chunker()(chunk_size=512, delimiters='\n\n')(text)).map(lambda c: c.text)
 
-# %% ../nbs/02_data.ipynb #profiles
+# %% #profiles
 from dataclasses import dataclass, field
 
 @dataclass
@@ -316,11 +320,11 @@ def file_parse(p:Path=None,  # path to the file
     return L()
 
 
-# %% ../nbs/02_data.ipynb #6dc42b0f
+# %% #6dc42b0f
 def globsafe(path:Path|str='.',  # folder to walk
              recursive:bool=True, maxdepth:int=None, symlinks:bool=True, file_glob:str=None, file_re:str=None,
              path_glob:str=None, path_re:str=None, folder_re:str=None, skip_file_glob:str=None, skip_file_re:str=None,
-             skip_folder_re:str=None, func:callable=walk_join, ret_folders:bool=False, sort:bool=True,
+             skip_folder_re:str=None, func:callable=_walk_join, ret_folders:bool=False, sort:bool=True,
              types:str|list=None, exts:str|list=None
 )->L:
 	'`globtastic` that skips symlink loops, dangling links and unreadable folders instead of raising.'
@@ -357,7 +361,7 @@ def globsafe(path:Path|str='.',  # folder to walk
 	rp = os.path.realpath(path)
 	return L(walk(str(path), 0, rp, {rp}))
 
-# %% ../nbs/02_data.ipynb #a8efe72ac0b7468a
+# %% #a8efe72ac0b7468a
 @delegates(globsafe)
 def pkg2files(pkg:str,								# installed package, by import or distribution name
               skip_file_re=skip_file_re,  # regex of file names to skip
@@ -374,7 +378,7 @@ def pkg2files(pkg:str,								# installed package, by import or distribution nam
 	return globsafe(o, folder_re=nm.name, skip_folder_re=skip_folder_re,
 	                skip_file_re=skip_file_re, func=func, **kwargs)
 
-# %% ../nbs/02_data.ipynb #41872245b3652853
+# %% #41872245b3652853
 @delegates(globsafe)
 def dir2files(dir:str,  # folder to walk
               skip_file_re=skip_file_re,  # regex of file names to skip
@@ -386,7 +390,7 @@ def dir2files(dir:str,  # folder to walk
 	if not (rt :=Path(dir)).exists(): return L()
 	return globsafe(rt, skip_folder_re=skip_folder_re, skip_file_re=skip_file_re, func=func, **kwargs)
 
-# %% ../nbs/02_data.ipynb #33217682f16a1c9c
+# %% #33217682f16a1c9c
 # Below this many files a process pool costs more to start than the parse it saves.
 MIN_PARALLEL_FILES = 64
 
@@ -422,7 +426,7 @@ def dir2chunks(dir:str,             # directory path
     return _parse_files(files, n_workers, threadpool, imports=imports, assigns=assigns).concat().filter(true).map(upd_v)
 
 
-# %% ../nbs/02_data.ipynb #256e1606821e7674
+# %% #256e1606821e7674
 def installed_packages(nms:list=None,    # package names or requirement strings; None lists every installed package
                        pyproject:bool=False,  # also include the dependencies in the current repository's pyproject.toml
                        xtras:str|None=None,      # comma-separated `[dependency-groups]` from pyproject.toml to include too
@@ -446,7 +450,7 @@ def installed_packages(nms:list=None,    # package names or requirement strings;
         return pkgs.filter(not_stdlib).map(lambda d: d.metadata['Name'])
     except Exception as e: print(f'Error checking installed packages: {e}')
 
-# %% ../nbs/02_data.ipynb #1c4310460fd6c8ec
+# %% #1c4310460fd6c8ec
 def clean(q:str,  # the user's query
           pattern=r'[*,"\(\)\^]|-(?=\S)' # characters to replace with a space
           ):
@@ -496,7 +500,7 @@ def pre(q:str,          # the user's query
     return q
 
 
-# %% ../nbs/02_data.ipynb #jv0r083q7b
+# %% #jv0r083q7b
 def img2png(img) -> bytes:
     'An image, given as a Pillow image, bytes or a path, as RGB PNG bytes.'
     from PIL import Image
@@ -548,7 +552,7 @@ def images_to_pdf(imgs,       # Pillow images, image bytes or file paths
     if output: open(output, 'wb').write(out)
     return out
 
-# %% ../nbs/02_data.ipynb #6593c16e
+# %% #6593c16e
 def mv_skill_md(dry_run:bool=True, dir=None) -> None:
     'Copy the bundled SKILL.md into the .agents, .claude and .Codex skill folders, or with `dry_run` only print where.'
     base = Path(__file__).parent if '__file__' in globals() else Path.cwd()

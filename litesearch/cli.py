@@ -3,12 +3,12 @@
 # %% auto #0
 __all__ = ['CMDS', 'install', 'main']
 
-# %% ../nbs/04_cli.ipynb #ff25e45b7b21ce1a
+# %% #ff25e45b7b21ce1a
 import sys
 from fastcore.script import call_parse
 from .data import mv_skill_md
 
-# %% ../nbs/04_cli.ipynb #d4e5f6a7
+# %% #d4e5f6a7
 @call_parse
 def install(
     dir: str = None  # folder to install into; defaults to the current git repository's root, else the current folder
